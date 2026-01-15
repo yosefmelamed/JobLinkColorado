@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYER
+  EMPLOYEE
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  password          String
+  role              Role
+  isConfirmed       Boolean  @default(false)
+  confirmationToken String?  @unique
+  employerProfile   EmployerProfile?
+  employeeProfile   EmployeeProfile?
+  conversationsSent Message[] @relation("sentMessages")
+}
+
+model EmployerProfile {
+  id       String  @id @default(cuid())
+  user     User    @relation(fields: [userId], references: [id])
+  userId   String  @unique
+  company  Company?
+  conversations Conversation[] @relation("employerConversations")
+}
+
+model EmployeeProfile {
+  id     String @id @default(cuid())
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
+  conversations Conversation[] @relation("employeeConversations")
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  employer    EmployerProfile @relation(fields: [employerId], references: [id])
+  employerId  String  @unique
+  jobs        Job[]
+}
+
+model Job {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  company     Company @relation(fields: [companyId], references: [id])
+  companyId   String
+  createdAt   DateTime @default(now())
+}
+
+model Conversation {
+  id          String   @id @default(cuid())
+  employerId  String
+  employeeId  String
+  employer    EmployerProfile @relation("employerConversations", fields: [employerId], references: [id])
+  employee    EmployeeProfile @relation("employeeConversations", fields: [employeeId], references: [id])
+  messages    Message[]
+  updatedAt   DateTime @updatedAt
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversationId String
+  senderId       String
+  sender         User     @relation("sentMessages", fields: [senderId], references: [id])
+  content        String
+  createdAt      DateTime @default(now())
+}
+
