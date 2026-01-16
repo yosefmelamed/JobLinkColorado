@@ -52,6 +52,17 @@ model Job {
   id          String  @id @default(cuid())
   title       String
   description String
+  location    String?
+  employmentType String?
+  remoteType  String?
+  salaryMin   Int?
+  salaryMax   Int?
+  salaryCurrency String?
+  responsibilities String?
+  requirements String?
+  benefits    String?
+  applicationUrl String?
+  closingDate DateTime?
   company     Company @relation(fields: [companyId], references: [id])
   companyId   String
   createdAt   DateTime @default(now())
