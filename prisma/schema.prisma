@@ -28,7 +28,7 @@ model EmployerProfile {
   id       String  @id @default(cuid())
   user     User    @relation(fields: [userId], references: [id])
   userId   String  @unique
-  company  Company?
+  companies Company[]
   conversations Conversation[] @relation("employerConversations")
 }
 
@@ -44,7 +44,7 @@ model Company {
   name        String
   description String?
   employer    EmployerProfile @relation(fields: [employerId], references: [id])
-  employerId  String  @unique
+  employerId  String
   jobs        Job[]
 }
 
